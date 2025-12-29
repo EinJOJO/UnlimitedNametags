@@ -341,17 +341,32 @@ public class PacketNameTag {
             return false;
         }
 
-        if (plugin.getConfigManager().getSettings().isShowCurrentNameTag() && player.getUniqueId() == owner.getUniqueId()) {
+        if (plugin.getConfigManager().getSettings().isShowCurrentNameTag() && player.getUniqueId().equals(owner.getUniqueId())) {
             if (plugin.getNametagManager().isDebug()) {
                 plugin.getLogger().info("Player " + player.getName() + " is the owner and show current nametag is enabled.");
             }
             return true;
         }
 
-        if (plugin.getNametagManager().isDebug() && !getViewers().contains(player.getUniqueId())) {
+        final User user = PacketEvents.getAPI().getPlayerManager().getUser(player);
+        if (user != null && perPlayerEntity.getEntityOf(user) == null) {
+            if (plugin.getNametagManager().isDebug()) {
+                plugin.getLogger().info("Player " + player.getName() + " has no entity for " + owner.getName() + ", eligible to show");
+            }
+            return true;
+        }
+
+        if (getViewers().contains(player.getUniqueId())) {
+            if (plugin.getNametagManager().isDebug()) {
+                plugin.getLogger().info("Player " + player.getName() + " is already viewing nametag of " + owner.getName());
+            }
+            return false;
+        }
+
+        if (plugin.getNametagManager().isDebug()) {
             plugin.getLogger().info("Player " + player.getName() + " is eligible to see nametag of " + owner.getName());
         }
-        return !getViewers().contains(player.getUniqueId());
+        return true;
     }
 
     private boolean isPlayerChannelNotValid(@NotNull Player player) {
@@ -459,13 +474,18 @@ public class PacketNameTag {
     }
 
     public void clearViewers() {
-        getViewers().forEach(u -> {
+        final Set<UUID> viewersCopy = new HashSet<>(getViewers());
+        viewersCopy.forEach(u -> {
             final Player player = Bukkit.getPlayer(u);
             if (player != null) {
                 hideFromPlayer(player);
             }
         });
 
+        perPlayerEntity.getEntities().keySet().forEach(uuid -> {
+            relationalCache.remove(uuid);
+            calculatedTextCache.remove(uuid);
+        });
     }
 
     public void showToPlayers(Set<Player> players) {

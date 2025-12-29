@@ -484,11 +484,17 @@ public class NameTagManager {
         final PacketNameTag packetNameTag = nameTags.get(player.getUniqueId());
         if (packetNameTag != null) {
             packetNameTag.setVisible(true);
+
             final Set<Player> players = tracked.stream()
                     .map(Bukkit::getPlayer)
                     .filter(Objects::nonNull)
+                    .filter(p -> p.isOnline() && p.isValid())
                     .collect(Collectors.toSet());
-            players.add(packetNameTag.getOwner());
+
+            if (plugin.getConfigManager().getSettings().isShowCurrentNameTag()) {
+                players.add(packetNameTag.getOwner());
+            }
+
             packetNameTag.showToPlayers(players);
             return;
         }
