@@ -5,6 +5,7 @@ This fork does not provide any extra features and is used for personal use only.
 **Noteworthy changes**
 
 - Compilable out of the box by fixing some Gradle repositories and dependencies.
+- Fix [Nametag remain bug #56](https://github.com/alexdev03/UnlimitedNametags/issues/56)
 
 <div align="center">
 
