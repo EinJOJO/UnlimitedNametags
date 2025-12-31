@@ -74,10 +74,17 @@ public class TrackerManager {
                 return;
             }
 
+            if (target.isDead()) {
+                return;
+            }
+
             final Optional<PacketNameTag> display = plugin.getNametagManager().getPacketDisplayText(target);
 
             if (display.isEmpty()) {
-//                plugin.getLogger().warning("Display is empty for " + target.getName());
+                return;
+            }
+
+            if (!display.get().isVisible()) {
                 return;
             }
 

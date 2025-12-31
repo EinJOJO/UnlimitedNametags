@@ -54,6 +54,11 @@ public class PlayerListener implements PackSendHandler {
                 return;
             }
 
+            plugin.getNametagManager().getPacketDisplayText(player).ifPresent(packetNameTag -> {
+                packetNameTag.clearViewers();
+                packetNameTag.setVisible(true);
+            });
+
             plugin.getNametagManager().showToTrackedPlayers(player);
             diedPlayers.remove(died);
         }), 1, 1);
@@ -139,11 +144,30 @@ public class PlayerListener implements PackSendHandler {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onGameModeChange(@NotNull PlayerGameModeChangeEvent e) {
-        if (e.getPlayer().getGameMode() == GameMode.SPECTATOR) {
-            plugin.getNametagManager().unblockPlayer(e.getPlayer());
-            plugin.getNametagManager().showToTrackedPlayers(e.getPlayer());
+        final Player player = e.getPlayer();
+
+        if (player.getGameMode() == GameMode.SPECTATOR && e.getNewGameMode() != GameMode.SPECTATOR) {
+            plugin.getTaskScheduler().runTaskLaterAsynchronously(() -> {
+                if (!player.isOnline()) {
+                    return;
+                }
+
+                plugin.getNametagManager().unblockPlayer(player);
+
+                plugin.getNametagManager().getPacketDisplayText(player).ifPresent(packetNameTag -> {
+                    packetNameTag.clearViewers();
+                    packetNameTag.setVisible(true);
+                });
+
+                plugin.getNametagManager().showToTrackedPlayers(player);
+            }, 2);
         } else if (e.getNewGameMode() == GameMode.SPECTATOR) {
-            plugin.getTaskScheduler().runTaskLaterAsynchronously(() -> plugin.getNametagManager().removeAllViewers(e.getPlayer()), 2);
+            plugin.getTaskScheduler().runTaskLaterAsynchronously(() -> {
+                if (!player.isOnline() || player.getGameMode() != GameMode.SPECTATOR) {
+                    return;
+                }
+                plugin.getNametagManager().removeAllViewers(player);
+            }, 2);
         }
     }
 
@@ -155,17 +179,24 @@ public class PlayerListener implements PackSendHandler {
 
     @EventHandler
     public void onPlayerRespawn(@NotNull PlayerRespawnEvent event) {
-        diedPlayers.remove(event.getPlayer().getUniqueId());
-        if (event.getPlayer().getGameMode() == GameMode.SPECTATOR) {
+        final Player player = event.getPlayer();
+        diedPlayers.remove(player.getUniqueId());
+
+        if (player.getGameMode() == GameMode.SPECTATOR) {
             return;
         }
 
         plugin.getTaskScheduler().runTaskLaterAsynchronously(() -> {
-            final List<UUID> nearbyPlayers = Bukkit.getOnlinePlayers().stream()
-                    .filter(p -> p.getWorld().equals(event.getPlayer().getWorld()) && p.getLocation().distanceSquared(event.getPlayer().getLocation()) <= 6400)
-                    .map(Player::getUniqueId)
-                    .toList();
-            plugin.getNametagManager().showToTrackedPlayers(event.getPlayer(), nearbyPlayers);
+            if (!player.isOnline() || player.getGameMode() == GameMode.SPECTATOR) {
+                return;
+            }
+
+            plugin.getNametagManager().getPacketDisplayText(player).ifPresent(packetNameTag -> {
+                packetNameTag.clearViewers();
+                packetNameTag.setVisible(true);
+            });
+
+            plugin.getNametagManager().showToTrackedPlayers(player);
         }, 4);
     }
 
@@ -215,7 +246,10 @@ public class PlayerListener implements PackSendHandler {
             return;
         }
 
-        plugin.getTaskScheduler().runTaskLaterAsynchronously(() -> plugin.getNametagManager().showToOwner(event.getPlayer()), 5);
+        plugin.getTaskScheduler().runTaskLaterAsynchronously(() -> {
+            plugin.getNametagManager().showToOwner(event.getPlayer());
+            plugin.getNametagManager().showToTrackedPlayers(event.getPlayer());
+        }, 5);
     }
 
     public void logicElytra(Player player) {
