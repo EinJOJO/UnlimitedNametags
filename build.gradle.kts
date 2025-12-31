@@ -11,7 +11,6 @@ group = "org.alexdev"
 version = property("version") as String
 
 repositories {
-    mavenLocal()
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")
     maven("https://repo.nexomc.com/snapshots/")
@@ -46,6 +45,7 @@ repositories {
         url = uri("https://dist.labymod.net/api/v1/maven/release/")
     }
     maven("https://repo.hibiscusmc.com/releases")
+    maven("https://maven.pvphub.me/tofaa")
 }
 
 dependencies {
