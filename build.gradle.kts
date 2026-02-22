@@ -30,7 +30,10 @@ repositories {
     maven("https://jitpack.io")
     maven("https://repo.viaversion.com")
     //maven("https://maven.evokegames.gg/snapshots")
-    maven("https://repo.alessiodp.com/releases")
+    maven {
+        name = "byteflux-libby"
+        url = uri("https://repo.alessiodp.com/snapshots")
+    }
     maven("https://maven.typewritermc.com/beta")
     maven("https://repo.nexomc.com/snapshots/")
     maven("https://repo.nexomc.com/releases")
@@ -39,6 +42,10 @@ repositories {
     maven {
         name = "feather-repo"
         url = uri("https://repo.feathermc.net/artifactory/maven-releases")
+        // has returned a conflict error for some dependencies, so we restrict what we want from this repo.
+        content {
+            includeGroupByRegex("net.digitalingot.*")
+        }
     }
     maven {
         name = "labymod"
