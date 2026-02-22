@@ -40,6 +40,9 @@ repositories {
     maven {
         name = "feather-repo"
         url = uri("https://repo.feathermc.net/artifactory/maven-releases")
+        content {
+            includeGroupByRegex("net.digitalingot.*")
+        }
     }
     maven {
         name = "labymod"
